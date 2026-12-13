@@ -133,4 +133,7 @@ Qual parte desse código você gostaria de destrinchar primeiro — como funcion
 
 
 ---
-## Equipes
+## Equipe
+| Linguagem  | Time      | Repositório |
+| ---------- | --------- | ----------- |
+| Rust       | [Julia Rafaelly Siqueira de Lima](https://github.com/JuliaRafaellySdL/)<br>[Lidia Rebeka da Silva Fernandes](https://github.com/rebekafernandes-cyber/)<br>[Lyonara da Silva Camelo](https://github.com/Lyonara/2026-2-Bimestre-1-Atividade-2)  | [Repositório 2026-2-Bimestre-2-Avaliacao-2-Rust](https://github.com/JuliaRafaellySdL/2026-2-Bimestre-2-Avaliacao-2.git) |
