@@ -48,6 +48,7 @@ Gostaria de aprender mais sobre os principais problemas de concorrências de thr
 Quero que a resposta contenha códigos, explicações sobre o problema e a sintaxe da linguagem, de uma forma sucinta, e por fim descreva possíveis problemas e suas soluções.
 ### Código:
 
+```rust
 use std::sync::mpsc::sync_channel;
 use std::thread;
 fn main() {
@@ -89,6 +90,7 @@ fn main() {
     produtor2.join().unwrap();
     consumidor.join().unwrap();
 }
+```
 ### Saída:
 <img width="600" height="265" alt="image" src="https://github.com/user-attachments/assets/243b78a5-a41b-435c-aa35-122c92803725" />
 
