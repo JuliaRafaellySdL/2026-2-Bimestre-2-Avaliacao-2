@@ -325,13 +325,13 @@ Quero que a resposta inclua:
 
 Entregue o código organizado, comentado e pronto para executar.
 ### Código:
-use std::collections::VecDeque;
-use std::sync::{mpsc, Arc, Condvar, Mutex};
-use std::thread;
-use std::time::Duration;
+    use std::collections::VecDeque;
+    use std::sync::{mpsc, Arc, Condvar, Mutex};
+    use std::thread;
+    use std::time::Duration;
 
 /// Representa um cliente que entrou na fila.
-/// O canal `done` permite ao barbeiro avisar quando o corte terminou.
+O canal `done` permite ao barbeiro avisar quando o corte terminou.
 struct Customer {
     id: usize,
     done: mpsc::Sender<()>,
@@ -441,8 +441,8 @@ fn customer(id: usize, shared: Arc<Shared>, waiting_chairs: usize) {
     }
 }
 
-fn main() {
-    // Parâmetros da simulação: uma cadeira de barbeiro e três de espera.
+    fn main() {
+        // Parâmetros da simulação: uma cadeira de barbeiro e três de espera.
     let waiting_chairs = 3;
     let total_customers = 12;
 
@@ -495,67 +495,6 @@ fn main() {
 }
 
 ### Saída:
-root@localhost ~/b/barbeiro-dorminhoco $ cargo run
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
-     Running `target/debug/barbeiro-dorminhoco`
-BARBEIRO: Barbearia aberta.
-BARBEIRO: Nenhum cliente. Vou dormir...
-CLIENTE 1: Chegou à barbearia.
-CLIENTE 1: Entrei na fila. Pessoas esperando: 1 de 3.
-CLIENTE 1: Notificando o barbeiro.
-CLIENTE 1: Aguardando o atendimento.
-BARBEIRO: Acordei e vou verificar a fila.
-BARBEIRO: Chamando cliente 1. Restam 0 na espera.
-BARBEIRO: Cortando o cabelo do cliente 1...
-CLIENTE 2: Chegou à barbearia.
-CLIENTE 2: Entrei na fila. Pessoas esperando: 1 de 3.
-CLIENTE 2: Notificando o barbeiro.
-CLIENTE 2: Aguardando o atendimento.
-CLIENTE 3: Chegou à barbearia.
-CLIENTE 3: Entrei na fila. Pessoas esperando: 2 de 3.
-CLIENTE 3: Aguardando o atendimento.
-CLIENTE 4: Chegou à barbearia.
-CLIENTE 4: Entrei na fila. Pessoas esperando: 3 de 3.
-CLIENTE 4: Aguardando o atendimento.
-CLIENTE 5: Chegou à barbearia.
-CLIENTE 5: Sala de espera cheia. Vou embora.
-CLIENTE 6: Chegou à barbearia.
-CLIENTE 6: Sala de espera cheia. Vou embora.
-BARBEIRO: Corte do cliente 1 finalizado.
-BARBEIRO: Chamando cliente 2. Restam 2 na espera.
-CLIENTE 1: Atendimento concluído. Estou indo embora.
-BARBEIRO: Cortando o cabelo do cliente 2...
-CLIENTE 7: Chegou à barbearia.
-CLIENTE 7: Entrei na fila. Pessoas esperando: 3 de 3.
-CLIENTE 7: Aguardando o atendimento.
-CLIENTE 8: Chegou à barbearia.
-CLIENTE 8: Sala de espera cheia. Vou embora.
-CLIENTE 9: Chegou à barbearia.
-CLIENTE 9: Sala de espera cheia. Vou embora.
-CLIENTE 10: Chegou à barbearia.
-CLIENTE 10: Sala de espera cheia. Vou embora.
-CLIENTE 11: Chegou à barbearia.
-CLIENTE 11: Sala de espera cheia. Vou embora.
-CLIENTE 12: Chegou à barbearia.
-CLIENTE 12: Sala de espera cheia. Vou embora.
-BARBEIRO: Corte do cliente 2 finalizado.
-BARBEIRO: Chamando cliente 3. Restam 2 na espera.
-BARBEIRO: Cortando o cabelo do cliente 3...
-CLIENTE 2: Atendimento concluído. Estou indo embora.
-BARBEIRO: Corte do cliente 3 finalizado.
-BARBEIRO: Chamando cliente 4. Restam 1 na espera.
-BARBEIRO: Cortando o cabelo do cliente 4...
-CLIENTE 3: Atendimento concluído. Estou indo embora.
-BARBEIRO: Corte do cliente 4 finalizado.
-CLIENTE 4: Atendimento concluído. Estou indo embora.
-BARBEIRO: Chamando cliente 7. Restam 0 na espera.
-BARBEIRO: Cortando o cabelo do cliente 7...
-BARBEIRO: Corte do cliente 7 finalizado.
-BARBEIRO: Nenhum cliente. Vou dormir...
-CLIENTE 7: Atendimento concluído. Estou indo embora.
-BARBEIRO: Acordei e vou verificar a fila.
-BARBEIRO: Fila vazia. Encerrando o expediente.
-BARBEARIA: Expediente encerrado!
 
 ### Problemas:
 O problema demonstra a necessidade de sincronização entre processos ou threads que compartilham recursos limitados, evitando condições de corrida e garantindo a correta coordenação das operações.
