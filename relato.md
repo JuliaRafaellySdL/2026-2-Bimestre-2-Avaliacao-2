@@ -17,7 +17,7 @@
 ```
 FROM rust:1.85
 WORKDIR /app
-COPY bin/rust/produtor-consumidor.rs ./main.rs
+COPY bin/rust/arquivo.rs ./main.rs
 RUN rustc main.rs -o programa
 CMD ["./programa"]
 ```
