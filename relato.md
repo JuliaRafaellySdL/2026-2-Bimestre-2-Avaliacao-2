@@ -99,8 +99,14 @@ fn main() {
     println!("O jantar terminou.");
 }
 ```
+### Comandos docker
+```bash
+docker build -t jantar-filosofos .
+docker run -rm jantar-filosofos
+``` 
 ### Saída:
-<img width="649" height="284" alt="image" src="https://github.com/user-attachments/assets/2fd283b2-c3da-4cb8-a5f8-d60a2f48cbea" />
+<img width="257" height="476" alt="Captura de tela 2026-12-15 232512" src="https://github.com/user-attachments/assets/2d6b826e-0b2c-4d23-885f-1b3a74f0966f" />
+<img width="286" height="370" alt="image" src="https://github.com/user-attachments/assets/3691e3eb-8e52-4280-827c-276d6fe43c5b" />
 
 ### Problemas:
 1. **Deadlock (impasse):** pode acontecer se cada filósofo pegar um garfo e ficar esperando pelo outro. Como todos ficam esperando, ninguém consegue continuar. No código, o último filósofo pega os garfos em ordem inversa, quebrando o ciclo de espera e evitando esse impasse.
@@ -123,6 +129,11 @@ Quero que a resposta contenha códigos, explicações sobre o problema e a sinta
 
 resposta do codex:
 https://1drv.ms/o/c/db5b70ff1c6579c9/IgBzAhNvTesdRInU5OY5qUkZASvhXkhurxt7rYlqYKGMTO8?e=LMruT3
+### Comandos docker
+```bash
+ docker build -t produtor-consumidor .
+ docker run -rm produtor-consumidor
+ ```
 ### Código:
 
 ```rust
@@ -169,7 +180,8 @@ fn main() {
 }
 ```
 ### Saída:
-<img width="600" height="265" alt="image" src="https://github.com/user-attachments/assets/243b78a5-a41b-435c-aa35-122c92803725" />
+<img width="665" height="271" alt="image" src="https://github.com/user-attachments/assets/ccfd8b94-ed8a-4e8d-9f4e-af4fb25543a8" />
+
 
 ### Problemas:
 1. problema para configurar a imagem do dockerfile
@@ -287,6 +299,7 @@ docker run --rm leitores-escritores
 ```
 
 ### Saída:
+<img width="669" height="403" alt="image" src="https://github.com/user-attachments/assets/b4072e52-034c-46be-af0e-3a2cf5d344f3" />
 
 ### Problemas:
 1. **Leitura simultânea com escrita:** poderia expor dados incompletos. O escritor espera a contagem de leitores chegar a zero, e leitores esperam enquanto um escritor está ativo.
