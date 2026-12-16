@@ -325,7 +325,238 @@ Quero que a resposta inclua:
 
 Entregue o código organizado, comentado e pronto para executar.
 ### Código:
+use std::collections::VecDeque;
+use std::sync::{mpsc, Arc, Condvar, Mutex};
+use std::thread;
+use std::time::Duration;
+
+/// Representa um cliente que entrou na fila.
+/// O canal `done` permite ao barbeiro avisar quando o corte terminou.
+struct Customer {
+    id: usize,
+    done: mpsc::Sender<()>,
+}
+
+/// Dados que precisam ser acessados de forma sincronizada.
+struct State {
+    queue: VecDeque<Customer>,
+    closed: bool,
+}
+
+/// Recursos compartilhados pelo barbeiro e por todos os clientes.
+struct Shared {
+    state: Mutex<State>,
+    condvar: Condvar,
+}
+
+/// Thread do barbeiro: espera clientes, atende em ordem FIFO e encerra
+/// somente quando a barbearia foi fechada e a fila está vazia.
+fn barber(shared: Arc<Shared>) {
+    println!("BARBEIRO: Barbearia aberta.");
+
+    loop {
+        // Retira um cliente da fila dentro da região crítica.
+        // O bloco termina e libera o Mutex antes do corte começar.
+        let customer = {
+            let mut state = shared.state.lock().expect("Mutex envenenado");
+
+            // A condição é sempre verificada em um while:
+            // Condvar pode acordar sem que haja cliente (spurious wakeup).
+            while state.queue.is_empty() && !state.closed {
+                println!("BARBEIRO: Nenhum cliente. Vou dormir...");
+                state = shared
+                    .condvar
+                    .wait(state)
+                    .expect("Mutex envenenado durante a espera");
+                println!("BARBEIRO: Acordei e vou verificar a fila.");
+            }
+
+            // Encerramento: não há mais clientes e a barbearia foi fechada.
+            if state.queue.is_empty() && state.closed {
+                println!("BARBEIRO: Fila vazia. Encerrando o expediente.");
+                return;
+            }
+
+            let next = state.queue.pop_front().expect("Fila deveria ter cliente");
+            println!(
+                "BARBEIRO: Chamando cliente {}. Restam {} na espera.",
+                next.id,
+                state.queue.len()
+            );
+            next
+        };
+
+        // Simula o corte fora do Mutex. Assim, clientes podem entrar
+        // na fila enquanto o barbeiro está ocupado.
+        println!("BARBEIRO: Cortando o cabelo do cliente {}...", customer.id);
+        thread::sleep(Duration::from_millis(900));
+        println!("BARBEIRO: Corte do cliente {} finalizado.", customer.id);
+
+        // Avisa somente ao cliente atendido.
+        let _ = customer.done.send(());
+    }
+}
+
+/// Thread de um cliente. Se as N cadeiras de espera estiverem ocupadas,
+/// ele vai embora; caso contrário, entra na fila e aguarda seu corte.
+fn customer(id: usize, shared: Arc<Shared>, waiting_chairs: usize) {
+    println!("CLIENTE {id}: Chegou à barbearia.");
+
+    let (done_tx, done_rx) = mpsc::channel::<()>();
+
+    {
+        let mut state = shared.state.lock().expect("Mutex envenenado");
+
+        // A capacidade considera apenas quem está esperando.
+        // O cliente que está na cadeira do barbeiro não está na fila.
+        if state.queue.len() >= waiting_chairs {
+            println!("CLIENTE {id}: Sala de espera cheia. Vou embora.");
+            return;
+        }
+
+        let queue_was_empty = state.queue.is_empty();
+
+        state.queue.push_back(Customer {
+            id,
+            done: done_tx,
+        });
+
+        println!(
+            "CLIENTE {id}: Entrei na fila. Pessoas esperando: {} de {}.",
+            state.queue.len(),
+            waiting_chairs
+        );
+
+        // Se a fila estava vazia, o barbeiro pode estar dormindo.
+        // A notificação é feita enquanto o estado está protegido pelo Mutex.
+        if queue_was_empty {
+            println!("CLIENTE {id}: Notificando o barbeiro.");
+            shared.condvar.notify_one();
+        }
+    } // O Mutex é liberado aqui.
+
+    println!("CLIENTE {id}: Aguardando o atendimento.");
+    if done_rx.recv().is_ok() {
+        println!("CLIENTE {id}: Atendimento concluído. Estou indo embora.");
+    }
+}
+
+fn main() {
+    // Parâmetros da simulação: uma cadeira de barbeiro e três de espera.
+    let waiting_chairs = 3;
+    let total_customers = 12;
+
+    let shared = Arc::new(Shared {
+        state: Mutex::new(State {
+            queue: VecDeque::new(),
+            closed: false,
+        }),
+        condvar: Condvar::new(),
+    });
+
+    // Inicia a única thread do barbeiro.
+    let barber_shared = Arc::clone(&shared);
+    let barber_handle = thread::spawn(move || barber(barber_shared));
+
+    // Cria uma thread por cliente. O pequeno intervalo torna a simulação
+    // mais fácil de acompanhar; a ordem exata das mensagens pode variar.
+    let mut customer_handles = Vec::new();
+
+    for id in 1..=total_customers {
+        let customer_shared = Arc::clone(&shared);
+        let handle = thread::spawn(move || {
+            customer(id, customer_shared, waiting_chairs);
+        });
+        customer_handles.push(handle);
+
+        thread::sleep(Duration::from_millis(150));
+    }
+
+    // Cada cliente que entrou espera seu atendimento terminar.
+    // Clientes recusados também encerram normalmente.
+    for handle in customer_handles {
+        if handle.join().is_err() {
+            eprintln!("AVISO: Uma thread de cliente terminou com panic.");
+        }
+    }
+
+    // Todos os clientes terminaram; sinaliza o encerramento ao barbeiro.
+    {
+        let mut state = shared.state.lock().expect("Mutex envenenado");
+        state.closed = true;
+        shared.condvar.notify_one();
+    }
+
+    if barber_handle.join().is_err() {
+        eprintln!("ERRO: A thread do barbeiro terminou com panic.");
+    }
+
+    println!("BARBEARIA: Expediente encerrado!");
+}
+
 ### Saída:
+root@localhost ~/b/barbeiro-dorminhoco $ cargo run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `target/debug/barbeiro-dorminhoco`
+BARBEIRO: Barbearia aberta.
+BARBEIRO: Nenhum cliente. Vou dormir...
+CLIENTE 1: Chegou à barbearia.
+CLIENTE 1: Entrei na fila. Pessoas esperando: 1 de 3.
+CLIENTE 1: Notificando o barbeiro.
+CLIENTE 1: Aguardando o atendimento.
+BARBEIRO: Acordei e vou verificar a fila.
+BARBEIRO: Chamando cliente 1. Restam 0 na espera.
+BARBEIRO: Cortando o cabelo do cliente 1...
+CLIENTE 2: Chegou à barbearia.
+CLIENTE 2: Entrei na fila. Pessoas esperando: 1 de 3.
+CLIENTE 2: Notificando o barbeiro.
+CLIENTE 2: Aguardando o atendimento.
+CLIENTE 3: Chegou à barbearia.
+CLIENTE 3: Entrei na fila. Pessoas esperando: 2 de 3.
+CLIENTE 3: Aguardando o atendimento.
+CLIENTE 4: Chegou à barbearia.
+CLIENTE 4: Entrei na fila. Pessoas esperando: 3 de 3.
+CLIENTE 4: Aguardando o atendimento.
+CLIENTE 5: Chegou à barbearia.
+CLIENTE 5: Sala de espera cheia. Vou embora.
+CLIENTE 6: Chegou à barbearia.
+CLIENTE 6: Sala de espera cheia. Vou embora.
+BARBEIRO: Corte do cliente 1 finalizado.
+BARBEIRO: Chamando cliente 2. Restam 2 na espera.
+CLIENTE 1: Atendimento concluído. Estou indo embora.
+BARBEIRO: Cortando o cabelo do cliente 2...
+CLIENTE 7: Chegou à barbearia.
+CLIENTE 7: Entrei na fila. Pessoas esperando: 3 de 3.
+CLIENTE 7: Aguardando o atendimento.
+CLIENTE 8: Chegou à barbearia.
+CLIENTE 8: Sala de espera cheia. Vou embora.
+CLIENTE 9: Chegou à barbearia.
+CLIENTE 9: Sala de espera cheia. Vou embora.
+CLIENTE 10: Chegou à barbearia.
+CLIENTE 10: Sala de espera cheia. Vou embora.
+CLIENTE 11: Chegou à barbearia.
+CLIENTE 11: Sala de espera cheia. Vou embora.
+CLIENTE 12: Chegou à barbearia.
+CLIENTE 12: Sala de espera cheia. Vou embora.
+BARBEIRO: Corte do cliente 2 finalizado.
+BARBEIRO: Chamando cliente 3. Restam 2 na espera.
+BARBEIRO: Cortando o cabelo do cliente 3...
+CLIENTE 2: Atendimento concluído. Estou indo embora.
+BARBEIRO: Corte do cliente 3 finalizado.
+BARBEIRO: Chamando cliente 4. Restam 1 na espera.
+BARBEIRO: Cortando o cabelo do cliente 4...
+CLIENTE 3: Atendimento concluído. Estou indo embora.
+BARBEIRO: Corte do cliente 4 finalizado.
+CLIENTE 4: Atendimento concluído. Estou indo embora.
+BARBEIRO: Chamando cliente 7. Restam 0 na espera.
+BARBEIRO: Cortando o cabelo do cliente 7...
+BARBEIRO: Corte do cliente 7 finalizado.
+BARBEIRO: Nenhum cliente. Vou dormir...
+CLIENTE 7: Atendimento concluído. Estou indo embora.
+BARBEIRO: Acordei e vou verificar a fila.
+BARBEIRO: Fila vazia. Encerrando o expediente.
+BARBEARIA: Expediente encerrado!
+
 ### Problemas:
 O problema demonstra a necessidade de sincronização entre processos ou threads que compartilham recursos limitados, evitando condições de corrida e garantindo a correta coordenação das operações.
 
