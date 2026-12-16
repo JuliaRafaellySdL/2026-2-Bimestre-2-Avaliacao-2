@@ -103,6 +103,9 @@ fn main() {
 <img width="649" height="284" alt="image" src="https://github.com/user-attachments/assets/2fd283b2-c3da-4cb8-a5f8-d60a2f48cbea" />
 
 ### Problemas:
+1. **Deadlock (impasse):** pode acontecer se cada filósofo pegar um garfo e ficar esperando pelo outro. Como todos ficam esperando, ninguém consegue continuar. No código, o último filósofo pega os garfos em ordem inversa, quebrando o ciclo de espera e evitando esse impasse.
+2. **Starvation (inanição):** um filósofo pode esperar por muito tempo enquanto os vizinhos conseguem pegar os garfos repetidamente antes dele. A mudança de ordem evita deadlock, mas não garante, por si só, que todos terão a mesma oportunidade de comer.
+3. **Concorrência pelos garfos:** filósofos vizinhos compartilham um garfo e podem tentar usá-lo ao mesmo tempo. Cada garfo é protegido por um `Mutex`, que permite que apenas uma thread o segure por vez.
 
 ---
 
@@ -176,9 +179,118 @@ fn main() {
 
 ## ✒️ Leitor e Escritor:
 ### Prompt usada:
+Sou uma iniciante na área de programação cursando a disciplina de Sistemas Operacionais no curso de TADS
+
+Assumindo o papel de profissional da área, explique sobre a resolução do problema clássico "Leitor e escritor", bem como implemente seu código na pasta rust, com base no uso do dockerfile de configuração presente no src para execução do código, replique o mesmo código no arquivo relato.md, preenchendo o tópicos referentes ao problema resolvido
+
 ### Código:
+O mesmo código está em `src/bin/rust/leitor-escritor.rs` e pode ser salvo como `leitor-escritor.rs`:
+
+```rust
+use std::sync::{Arc, Condvar, Mutex};
+use std::thread;
+use std::time::Duration;
+
+// Estado compartilhado do recurso (por exemplo, um arquivo ou banco de dados).
+struct Estado {
+    leitores_ativos: usize,
+    escritor_ativo: bool,
+    escritores_esperando: usize,
+}
+
+fn main() {
+    let recurso = Arc::new((
+        Mutex::new(Estado {
+            leitores_ativos: 0,
+            escritor_ativo: false,
+            escritores_esperando: 0,
+        }),
+        Condvar::new(),
+    ));
+
+    let mut threads = Vec::new();
+
+    // Cria três leitores. Vários leitores podem acessar o recurso ao mesmo tempo.
+    for id in 1..=3 {
+        let recurso_compartilhado = Arc::clone(&recurso);
+        threads.push(thread::spawn(move || {
+            for rodada in 1..=2 {
+                let (mutex, condvar) = &*recurso_compartilhado;
+                let mut estado = mutex.lock().unwrap();
+
+                // Espera se houver um escritor ativo ou esperando.
+                // Essa regra dá preferência aos escritores e reduz sua starvation.
+                while estado.escritor_ativo || estado.escritores_esperando > 0 {
+                    estado = condvar.wait(estado).unwrap();
+                }
+
+                estado.leitores_ativos += 1;
+                println!("Leitor {id} começou a ler (rodada {rodada}). Leitores ativos: {}", estado.leitores_ativos);
+                drop(estado); // Não segura o mutex durante a leitura simulada.
+
+                thread::sleep(Duration::from_millis(150));
+
+                let mut estado = mutex.lock().unwrap();
+                estado.leitores_ativos -= 1;
+                println!("Leitor {id} terminou de ler. Leitores ativos: {}", estado.leitores_ativos);
+
+                if estado.leitores_ativos == 0 {
+                    // O último leitor avisa os escritores que o recurso está livre.
+                    condvar.notify_all();
+                }
+            }
+        }));
+    }
+
+    // Cria dois escritores. Apenas um escritor acessa o recurso de cada vez.
+    for id in 1..=2 {
+        let recurso_compartilhado = Arc::clone(&recurso);
+        threads.push(thread::spawn(move || {
+            for rodada in 1..=2 {
+                let (mutex, condvar) = &*recurso_compartilhado;
+                let mut estado = mutex.lock().unwrap();
+                estado.escritores_esperando += 1;
+
+                // Aguarda até que não haja leitores nem outro escritor ativo.
+                while estado.escritor_ativo || estado.leitores_ativos > 0 {
+                    estado = condvar.wait(estado).unwrap();
+                }
+
+                estado.escritores_esperando -= 1;
+                estado.escritor_ativo = true;
+                println!("Escritor {id} começou a escrever (rodada {rodada}).");
+                drop(estado); // O mutex protege o estado, não toda a operação de escrita.
+
+                thread::sleep(Duration::from_millis(250));
+
+                let mut estado = mutex.lock().unwrap();
+                estado.escritor_ativo = false;
+                println!("Escritor {id} terminou de escrever.");
+                condvar.notify_all();
+            }
+        }));
+    }
+
+    // Aguarda todas as threads para que o programa termine após as operações.
+    for thread in threads {
+        thread.join().unwrap();
+    }
+
+    println!("Simulação de leitores e escritores encerrada.");
+}
+```
+
+### Como executar com Docker:
+```bash
+docker build -f src/dockerfile --build-arg ARQUIVO=leitor-escritor.rs -t leitores-escritores src
+docker run --rm leitores-escritores
+```
+
 ### Saída:
+
 ### Problemas:
+1. **Leitura simultânea com escrita:** poderia expor dados incompletos. O escritor espera a contagem de leitores chegar a zero, e leitores esperam enquanto um escritor está ativo.
+2. **Dois escritores ao mesmo tempo:** poderia misturar alterações. O estado `escritor_ativo`, protegido pelo mutex, garante exclusividade.3. **Saída diferente em cada execução:** é esperado em concorrência; a ordem das mensagens não é fixa. O importante é que as regras de acesso sejam respeitadas.
 
 ---
 

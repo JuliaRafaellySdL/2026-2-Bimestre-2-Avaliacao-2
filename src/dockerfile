@@ -1,5 +1,6 @@
 FROM rust:1.85
 WORKDIR /app
-COPY bin/rust/produtor-consumidor.rs ./main.rs
+ARG ARQUIVO=produtor-consumidor.rs
+COPY bin/rust/${ARQUIVO} ./main.rs
 RUN rustc main.rs -o programa
 CMD ["./programa"]
