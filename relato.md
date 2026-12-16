@@ -308,32 +308,21 @@ docker run --rm leitores-escritores
 ---
 
 ## 💤 Barbeiro Dorminhoco:
-### Prompt usada:
-Sou uma estudante do curso de TADS e estou cursando a disciplina de Sistemas Operacionais do 2º período. Preciso de uma implementação em Rust usando threading e Docker no problema clássico do Barbeiro Dorminhoco.
+### Prompt usada:Sou estudante de TADS, estou no 2º semestre e cursando Sistemas Operacionais. Estou iniciando na área de tecnologia, aprendendo Rust e aplicando Docker no meu dia a dia de estudos, então explique com clareza e o máximo de detalhes importantes para um bom aprendizado resumindo as ideias principais.
 
-\
-Contexto:\
-\- Há 1 cadeira de barbeiro e N cadeiras de espera.\
-\- Se não houver clientes na barbearia, o barbeiro dorme até que um cliente chegue e o acorde.\
-\- Quando um cliente chega:\
-&#x20; \- Se o barbeiro estiver dormindo, ele acorda o barbeiro e inicia o atendimento.\
-&#x20; \- Se o barbeiro estiver ocupado e houver cadeira de espera livre, o cliente senta e aguarda sua vez.\
-&#x20; \- Se não houver cadeira de espera livre (barbearia cheia), o cliente vai embora imediatamente.\
-\- Cada cliente é atendido apenas uma vez; o barbeiro roda em laço atendendo clientes enquanto houver demanda ou dormindo quando não houver.\
-\
-Gostaria que você mostrasse:
+Quero entender melhor a concorrência entre threads em Rust focando no problema clássico do Barbeiro Dorminhoco (1 cadeira de barbeiro, N cadeiras de espera, barbeiro dormindo quando não há clientes, cliente acordando o barbeiro ou indo embora se a sala de espera estiver cheia).
 
-- Usar Sleep aleatório pode gerar flakiness; quero um modo de simulação com tempos configuráveis que ajude a validar os três cenários (dormindo, esperando e lotado) de forma previsível.
-- Proponha a estrutura de pastas e arquivos do projeto.
-- Explique brevemente como o modelo de sincronização escolhido em Rust traduz a lógica clássica do barbeiro dorminhoco (com semáforos/\`mutex\`/controle de espera) com segurança de memória.
-- Mostre os comandos exatos para buildar e rodar no Docker e como observar os cenários de barbeiro dormindo, esperando e barbearia cheia.
-- Não afirme que o código está livre de falhas sem explicar como testá-lo e quais casos de borda podem ocorrer.
-- Seja explícito sobre qualquer suposição feita (por exemplo, política de atendimento, tempo de corte e chegada de clientes, ou parada da simulação).
-- Não use dados pessoais ou reais.
-- Quais problemas pode ocorrer.
-- Problemas que podem aparecer ao executar e como solucioná-los\
-  \
-  Entregue o código organizado, comentado e pronto para executar. Resuma as ideias principais.\
+Explique o problema do Barbeiro Dorminhoco em Rust, relacionando-o aos conceitos de Sistemas Operacionais (como condições de corrida / race conditions, exclusão mútua, sincronização, bloqueio/espera e semáforos/variáveis de condição). Use uma linguagem acessível para iniciante e explique os termos importantes.
+
+Quero que a resposta inclua:
+1. O enunciado do problema, o que representam o barbeiro, os clientes, a cadeira de barbeiro e as cadeiras de espera, além dos cenários principais (barbearia vazia/barbeiro dormindo, barbeiro ocupado com vaga na espera e sala de espera cheia).
+2. Quais problemas de concorrência e threads podem ocorrer nesse cenário (especialmente race conditions, deadlock, starvation ou perda de sinal/acordar incorreto) e como o Rust ajuda a prevenir vários deles em tempo de compilação.
+3. Um programa completo e executável em Rust, bem comentado, simulando o barbeiro e os clientes com threads.
+4. Uma explicação passo a passo da sintaxe Rust utilizada (threads, Arc, Mutex, Condvar ou canais/semáforos, join, etc.).
+5. Como rodar o projeto com Docker (incluindo um exemplo de Dockerfile e os comandos docker build e docker run).
+6. Problemas comuns que podem aparecer ao compilar ou executar o código e como solucioná-los, com pequenos exemplos quando ajudar. Ao final, resuma as ideias principais.
+
+Entregue o código organizado, comentado e pronto para executar.
 ### Código:
 ### Saída:
 ### Problemas:
