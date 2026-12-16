@@ -327,5 +327,6 @@ Entregue o código organizado, comentado e pronto para executar.
 ### Código:
 ### Saída:
 ### Problemas:
+O problema demonstra a necessidade de sincronização entre processos ou threads que compartilham recursos limitados, evitando condições de corrida e garantindo a correta coordenação das operações.
 
 ---
