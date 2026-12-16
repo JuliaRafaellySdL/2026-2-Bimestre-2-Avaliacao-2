@@ -9,6 +9,7 @@
 ---
 
 # |:-------------------| 🦀 RUST 🦀 + 👾 Codex 👾 |-------------------:|
+## Vídeos de execução dos códigos: [Youtube : Atividade 2.2 - Problema clássicos de concorrência ](https://www.youtube.com/playlist?list=PLMp9YzjFu3KE)
 
 ## ⚙️ Configuração do Docker:
 
@@ -101,8 +102,8 @@ fn main() {
 ```
 ### Comandos docker
 ```bash
-docker build -t jantar-filosofos .
-docker run -rm jantar-filosofos
+docker build -f src/dockerfile --build-arg ARQUIVO=jantar-filosofos.rs -t jantar-filosofos src
+docker run --rm jantar-filosofos
 ``` 
 ### Saída:
 <img width="257" height="476" alt="Captura de tela 2026-12-15 232512" src="https://github.com/user-attachments/assets/2d6b826e-0b2c-4d23-885f-1b3a74f0966f" />
@@ -131,8 +132,8 @@ resposta do codex:
 https://1drv.ms/o/c/db5b70ff1c6579c9/IgBzAhNvTesdRInU5OY5qUkZASvhXkhurxt7rYlqYKGMTO8?e=LMruT3
 ### Comandos docker
 ```bash
- docker build -t produtor-consumidor .
- docker run -rm produtor-consumidor
+ docker build -f src/dockerfile --build-arg ARQUIVO=produtor-consumidor.rs -t produtor-consumidor src
+docker run --rm produtor-consumidor
  ```
 ### Código:
 
@@ -294,8 +295,8 @@ fn main() {
 
 ### Como executar com Docker:
 ```bash
-docker build -f src/dockerfile --build-arg ARQUIVO=leitor-escritor.rs -t leitores-escritores src
-docker run --rm leitores-escritores
+docker build -f src/dockerfile --build-arg ARQUIVO=leitor-escritor.rs -t leitor-escritor src
+docker run --rm leitor-escritor
 ```
 
 ### Saída:
@@ -500,6 +501,12 @@ Entregue o código organizado, comentado e pronto para executar.
     }
 
 ### Saída:
+### Como executar com Docker:
+```bash
+docker build -f src/dockerfile --build-arg ARQUIVO=barbeiro-dorminhoco.rs -t barbeiro-dorminhoco src
+docker run --rm barbeiro-dorminhoco
+```
+
 <img width="568" height="493" alt="Captura de tela 2026-12-16 114250" src="https://github.com/user-attachments/assets/4c341e86-d23f-48b7-a24f-217eb8209c30" />
 <img width="511" height="497" alt="Captura de tela 2026-12-16 114308" src="https://github.com/user-attachments/assets/d8f25c8f-4296-406b-9538-9d502a21e516" />
 <img width="462" height="425" alt="image" src="https://github.com/user-attachments/assets/d8dbe1d8-c37d-4774-8f03-874c7cdd3102" />
