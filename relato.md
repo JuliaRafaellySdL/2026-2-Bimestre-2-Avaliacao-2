@@ -308,7 +308,8 @@ docker run --rm leitores-escritores
 ---
 
 ## 💤 Barbeiro Dorminhoco:
-### Prompt usada:Sou estudante de TADS, estou no 2º semestre e cursando Sistemas Operacionais. Estou iniciando na área de tecnologia, aprendendo Rust e aplicando Docker no meu dia a dia de estudos, então explique com clareza e o máximo de detalhes importantes para um bom aprendizado resumindo as ideias principais.
+### Prompt usada:
+Sou estudante de TADS, estou no 2º semestre e cursando Sistemas Operacionais. Estou iniciando na área de tecnologia, aprendendo Rust e aplicando Docker no meu dia a dia de estudos, então explique com clareza e o máximo de detalhes importantes para um bom aprendizado resumindo as ideias principais.
 
 Quero entender melhor a concorrência entre threads em Rust focando no problema clássico do Barbeiro Dorminhoco (1 cadeira de barbeiro, N cadeiras de espera, barbeiro dormindo quando não há clientes, cliente acordando o barbeiro ou indo embora se a sala de espera estiver cheia).
 
