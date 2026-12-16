@@ -500,68 +500,10 @@ Entregue o código organizado, comentado e pronto para executar.
     }
 
 ### Saída:
-'''text
+<img width="568" height="493" alt="Captura de tela 2026-12-16 114250" src="https://github.com/user-attachments/assets/4c341e86-d23f-48b7-a24f-217eb8209c30" />
+<img width="511" height="497" alt="Captura de tela 2026-12-16 114308" src="https://github.com/user-attachments/assets/d8f25c8f-4296-406b-9538-9d502a21e516" />
+<img width="462" height="425" alt="image" src="https://github.com/user-attachments/assets/d8dbe1d8-c37d-4774-8f03-874c7cdd3102" />
 
-    BARBEIRO: Barbearia aberta.
-    BARBEIRO: Nenhum cliente. Vou dormir...
-    CLIENTE 1: Chegou à barbearia.
-    CLIENTE 1: Entrei na fila. Pessoas esperando: 1 de 3.
-    CLIENTE 1: Notificando o barbeiro.
-    CLIENTE 1: Aguardando o atendimento.
-    BARBEIRO: Acordei e vou verificar a fila.
-    BARBEIRO: Chamando cliente 1. Restam 0 na espera.
-    BARBEIRO: Cortando o cabelo do cliente 1...
-    CLIENTE 2: Chegou à barbearia.
-    CLIENTE 2: Entrei na fila. Pessoas esperando: 1 de 3.
-    CLIENTE 2: Notificando o barbeiro.
-    CLIENTE 2: Aguardando o atendimento.
-    CLIENTE 3: Chegou à barbearia.
-    CLIENTE 3: Entrei na fila. Pessoas esperando: 2 de 3.
-    CLIENTE 3: Aguardando o atendimento.
-    CLIENTE 4: Chegou à barbearia.
-    CLIENTE 4: Entrei na fila. Pessoas esperando: 3 de 3.
-    CLIENTE 4: Aguardando o atendimento.
-    CLIENTE 5: Chegou à barbearia.
-    CLIENTE 5: Sala de espera cheia. Vou embora.
-    CLIENTE 6: Chegou à barbearia.
-    CLIENTE 6: Sala de espera cheia. Vou embora.
-    BARBEIRO: Corte do cliente 1 finalizado.
-    BARBEIRO: Chamando cliente 2. Restam 2 na espera.
-    CLIENTE 1: Atendimento concluído. Estou indo embora.
-    BARBEIRO: Cortando o cabelo do cliente 2...
-    CLIENTE 7: Chegou à barbearia.
-    CLIENTE 7: Entrei na fila. Pessoas esperando: 3 de 3.
-    CLIENTE 7: Aguardando o atendimento.
-    CLIENTE 8: Chegou à barbearia.
-    CLIENTE 8: Sala de espera cheia. Vou embora.
-    CLIENTE 9: Chegou à barbearia.
-    CLIENTE 9: Sala de espera cheia. Vou embora.
-    CLIENTE 10: Chegou à barbearia.
-    CLIENTE 10: Sala de espera cheia. Vou embora.
-    CLIENTE 11: Chegou à barbearia.
-    CLIENTE 11: Sala de espera cheia. Vou embora.
-    CLIENTE 12: Chegou à barbearia.
-    CLIENTE 12: Sala de espera cheia. Vou embora.
-    BARBEIRO: Corte do cliente 2 finalizado.
-    BARBEIRO: Chamando cliente 3. Restam 2 na espera.
-    BARBEIRO: Cortando o cabelo do cliente 3...
-    CLIENTE 2: Atendimento concluído. Estou indo embora.
-    BARBEIRO: Corte do cliente 3 finalizado.
-    BARBEIRO: Chamando cliente 4. Restam 1 na espera.
-    BARBEIRO: Cortando o cabelo do cliente 4...
-    CLIENTE 3: Atendimento concluído. Estou indo embora.
-    BARBEIRO: Corte do cliente 4 finalizado.
-    CLIENTE 4: Atendimento concluído. Estou indo embora.
-    BARBEIRO: Chamando cliente 7. Restam 0 na espera.
-    BARBEIRO: Cortando o cabelo do cliente 7...
-    BARBEIRO: Corte do cliente 7 finalizado.
-    BARBEIRO: Nenhum cliente. Vou dormir...
-    CLIENTE 7: Atendimento concluído. Estou indo embora.
-    BARBEIRO: Acordei e vou verificar a fila.
-    BARBEIRO: Fila vazia. Encerrando o expediente.
-    BARBEARIA: Expediente encerrado!
-
-'''
 ### Problemas:
 O problema demonstra a necessidade de sincronização entre processos ou threads que compartilham recursos limitados, evitando condições de corrida e garantindo a correta coordenação das operações.
 
